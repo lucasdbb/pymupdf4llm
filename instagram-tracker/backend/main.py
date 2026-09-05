@@ -28,8 +28,18 @@ if config.DEMO_MODE:
     from demo_scraper import DemoScraper as _Scraper
 
     log.warning("DEMO_MODE ativo — dados fictícios, nada é buscado no Instagram")
-else:
+elif config.SCRAPER_PROVIDER == "apify":
+    from apify_scraper import ApifyScraper as _Scraper
+
+    log.info("Provider: Apify (%s) — sem login na sua conta", config.APIFY_ACTOR)
+elif config.SCRAPER_PROVIDER == "instaloader":
     from scraper import InstagramScraper as _Scraper
+
+    log.info("Provider: instaloader (sessão de @%s)", config.IG_USERNAME or "?")
+else:
+    raise SystemExit(
+        f"SCRAPER_PROVIDER inválido: {config.SCRAPER_PROVIDER!r} (use instaloader ou apify)"
+    )
 
 from scraper import ScraperError  # noqa: E402
 
@@ -54,7 +64,13 @@ def _clean(username: str) -> str:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": True, "demo_mode": config.DEMO_MODE, "account": config.IG_USERNAME or None}
+    provider = "demo" if config.DEMO_MODE else config.SCRAPER_PROVIDER
+    return {
+        "ok": True,
+        "demo_mode": config.DEMO_MODE,
+        "provider": provider,
+        "account": config.IG_USERNAME or None if provider == "instaloader" else None,
+    }
 
 
 @app.get("/api/profile/{username}")
