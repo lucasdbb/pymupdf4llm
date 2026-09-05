@@ -43,6 +43,9 @@ class InstagramScraper:
             save_metadata=False,
             compress_json=False,
             quiet=True,
+            # Padrão é 3 tentativas com esperas de minutos entre elas — a API
+            # ficaria "muda". Com 2, o rate limit vira erro visível rápido.
+            max_connection_attempts=2,
         )
         if not config.IG_USERNAME:
             raise ScraperError("IG_USERNAME não configurado no .env")
